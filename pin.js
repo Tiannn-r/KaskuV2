@@ -1,94 +1,108 @@
-let pinVal = "";
+let pinValue = "";
+let selectedKelas = "";
+let selectedKelasNama = "";
 
-// buka modal PIN
-function bukaPin(idKelas, namaKelas) {
-  pinVal = "";
+const kelasMap = {
+  "1": "XII-A (RPL)",
+  "2": "XII-B (TKJ)",
+  "3": "XII-C (AKL)",
+  "4": "XII-D (BDP)",
+  "5": "XI-A (RPL)",
+  "6": "XI-B (TKJ)",
+  "7": "XI-C (AKL)",
+  "8": "XI-D (BDP)",
+  "9": "X-A (RPL)",
+  "10": "X-B (TKJ)",
+  "11": "X-C (AKL)",
+  "12": "X-D (BDP)"
+};
 
-  localStorage.setItem("id_kelas", idKelas);
+function pilihKelas() {
+  const select = document.getElementById("pilih-kelas");
+  selectedKelas = select.value;
 
-  document.getElementById("pin-judul").textContent = "Masuk ke " + namaKelas;
-  document.getElementById("pin-error").textContent = "";
-
-  updateDot();
-  document.getElementById("modal-pin").classList.add("tampil");
-}
-
-// tutup modal
-function tutupPin() {
-  document.getElementById("modal-pin").classList.remove("tampil");
-  pinVal = "";
-  updateDot();
-}
-
-// input angka
-function pinAngka(d) {
-  if (pinVal.length >= 4) return;
-
-  pinVal += d;
-  updateDot();
-
-  if (pinVal.length === 4) {
-    setTimeout(cekPin, 200);
+  if (selectedKelas) {
+    selectedKelasNama = kelasMap[selectedKelas] || "Kelas " + selectedKelas;
+    document.getElementById("nama-kelas-terpilih").textContent = "Kelas: " + selectedKelasNama;
+    document.getElementById("step-kelas").style.display = "none";
+    document.getElementById("step-pin").style.display = "block";
+    pinValue = "";
+    updateDots();
   }
 }
 
-// hapus angka
-function pinHapus() {
-  pinVal = pinVal.slice(0, -1);
-  updateDot();
+function kembaliPilihKelas() {
+  document.getElementById("step-kelas").style.display = "block";
+  document.getElementById("step-pin").style.display = "none";
+  pinValue = "";
+  updateDots();
+  document.getElementById("pin-error").textContent = "";
 }
 
-// update tampilan bulatan
-function updateDot() {
-  for (let i = 1; i <= 4; i++) {
-    const dot = document.getElementById("d" + i);
-    dot.classList.remove("isi", "salah");
+function addPin(num) {
+  if (pinValue.length < 4) {
+    pinValue += num;
+    updateDots();
 
-    if (i <= pinVal.length) {
-      dot.classList.add("isi");
+    if (pinValue.length === 4) {
+      verifyPin();
     }
   }
 }
 
-// 🔥 CEK PIN KE PHP
-async function cekPin() {
-  const id_kelas = localStorage.getItem("id_kelas");
+function deletePin() {
+  if (pinValue.length > 0) {
+    pinValue = pinValue.slice(0, -1);
+    updateDots();
+  }
+  document.getElementById("pin-error").textContent = "";
+}
+
+function clearPin() {
+  pinValue = "";
+  updateDots();
+  document.getElementById("pin-error").textContent = "";
+}
+
+function updateDots() {
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById("dot" + i);
+    if (pinValue.length >= i) {
+      dot.classList.add("filled");
+    } else {
+      dot.classList.remove("filled");
+    }
+  }
+}
+
+async function verifyPin() {
   const errorEl = document.getElementById("pin-error");
 
   try {
     const res = await fetch("cekpin.php", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        id_kelas: id_kelas,
-        pin: pinVal
+        id_kelas: selectedKelas,
+        pin: pinValue
       })
     });
 
     const data = await res.json();
 
     if (data.status === "success") {
-      // simpan kelas aktif
-      localStorage.setItem("kelasAktif", id_kelas);
-
-      window.location.href = "dashboard.html";
+      localStorage.setItem("id_kelas", selectedKelas);
+      localStorage.setItem("nama_kelas", selectedKelasNama);
+      window.location.href = "Kelas/dashboard.html";
     } else {
-      errorEl.textContent = "PIN salah!";
-
-      // efek merah
-      for (let i = 1; i <= 4; i++) {
-        document.getElementById("d" + i).classList.add("salah");
-      }
-
-      // reset
-      pinVal = "";
-      setTimeout(updateDot, 500);
+      errorEl.textContent = data.message || "PIN salah!";
+      pinValue = "";
+      updateDots();
     }
-
   } catch (err) {
-    errorEl.textContent = "Server error!";
     console.error(err);
+    errorEl.textContent = "Error koneksi ke server!";
+    pinValue = "";
+    updateDots();
   }
 }

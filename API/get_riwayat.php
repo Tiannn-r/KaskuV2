@@ -1,18 +1,28 @@
 <?php
-include '../koneksi.php';
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
 
-$id_kelas = $_GET['id_kelas'];
+include "../koneksi.php";
 
-$q = mysqli_query($koneksi,"
-SELECT tanggal, 'MASUK' as jenis, nominal FROM kas WHERE id_kelas='$id_kelas'
-UNION
-SELECT tanggal, 'KELUAR', nominal FROM pengeluaran WHERE id_kelas='$id_kelas'
-ORDER BY tanggal DESC
-");
+$id_kelas = mysqli_real_escape_string($koneksi, $_GET['id_kelas'] ?? '');
 
-$data = [];
-while($r = mysqli_fetch_assoc($q)){
-  $data[] = $r;
+if (empty($id_kelas)) {
+    echo json_encode(["status" => "error", "message" => "ID Kelas diperlukan"]);
+    exit;
 }
 
-echo json_encode($data);
+$query = "SELECT k.tanggal, s.nama_siswa, k.nominal 
+          FROM kas k 
+          JOIN siswa s ON k.nis = s.nis 
+          WHERE k.id_kelas='$id_kelas' 
+          ORDER BY k.tanggal DESC, k.id_kas DESC";
+
+$result = mysqli_query($koneksi, $query);
+$data = [];
+
+while ($row = mysqli_fetch_assoc($result)) {
+    $data[] = $row;
+}
+
+echo json_encode(["status" => "success", "data" => $data]);
+?>

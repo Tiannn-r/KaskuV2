@@ -1,18 +1,29 @@
 <?php
-include '../koneksi.php';
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: POST');
+header('Access-Control-Allow-Headers: Content-Type');
 
-$data = json_decode(file_get_contents("php://input"));
+include "../koneksi.php";
 
-// ambil minggu terakhir
-$m = mysqli_fetch_assoc(mysqli_query($koneksi,
-"SELECT MAX(minggu) as m FROM kas WHERE id_kelas='$data->id_kelas'"
-))['m'] ?? 1;
+$data = json_decode(file_get_contents("php://input"), true);
 
-$minggu = $m;
+$nis = mysqli_real_escape_string($koneksi, $data['nis'] ?? '');
+$id_kelas = mysqli_real_escape_string($koneksi, $data['id_kelas'] ?? '');
+$nominal = mysqli_real_escape_string($koneksi, $data['nominal'] ?? '');
 
-mysqli_query($koneksi,"
-INSERT INTO kas (nis,id_kelas,nominal,tanggal,id_status,minggu)
-VALUES ('$data->nis','$data->id_kelas','$data->nominal',NOW(),1,'$minggu')
-");
+if (empty($nis) || empty($id_kelas) || empty($nominal)) {
+    echo json_encode(["status" => "error", "message" => "Semua field harus diisi"]);
+    exit;
+}
 
-echo json_encode(["status"=>"ok"]);
+$tanggal = date("Y-m-d");
+
+$query = "INSERT INTO kas (nis, id_kelas, nominal, tanggal) VALUES ('$nis', '$id_kelas', '$nominal', '$tanggal')";
+
+if (mysqli_query($koneksi, $query)) {
+    echo json_encode(["status" => "success", "message" => "Pembayaran berhasil disimpan"]);
+} else {
+    echo json_encode(["status" => "error", "message" => "Gagal menyimpan pembayaran"]);
+}
+?>

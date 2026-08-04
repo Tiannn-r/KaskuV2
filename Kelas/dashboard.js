@@ -1,181 +1,193 @@
-// =======================
-// NAVIGATION SUB MENU
-// =======================
-function tampilSub(id, el) {
-  // sembunyiin semua isi
-  const semua = document.querySelectorAll(".isi");
-  semua.forEach(div => div.style.display = "none");
+let idKelas = localStorage.getItem("id_kelas") || "1";
+let namaKelas = localStorage.getItem("nama_kelas") || "Kelas";
+let namaUser = localStorage.getItem("nama") || "Bendahara";
 
-  // tampilkan yang dipilih
-  const aktif = document.getElementById(id);
-  if (aktif) aktif.style.display = "block";
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("header-kelas").textContent = namaKelas;
+  document.getElementById("header-nama").textContent = namaUser;
+  loadDashboard();
+  loadSiswa();
+  loadPengeluaran();
+  loadRiwayat();
+});
 
-  // update tombol aktif
-  const btns = document.querySelectorAll(".nav-btn");
-  btns.forEach(btn => btn.classList.remove("aktif"));
-
-  if (el) el.classList.add("aktif");
-
-  // ganti judul topbar
-  const judul = document.getElementById("judul-topbar");
-  if (!judul) return;
-
-  if (id === "sub-ringkasan") judul.innerText = "Ringkasan Kas";
-  else if (id === "sub-iuran") judul.innerText = "Input Iuran";
-  else if (id === "sub-pengeluaran") judul.innerText = "Pengeluaran";
-  else if (id === "sub-riwayat") judul.innerText = "Riwayat Transaksi";
-  else if (id === "sub-siswa") judul.innerText = "Data Siswa";
+function logout() {
+  localStorage.clear();
+  window.location.href = "../LogRegis/index.html";
 }
 
-// =======================
-// AUTO LOAD DEFAULT
-// =======================
-window.onload = () => {
-  tampilSub("sub-ringkasan", document.querySelector(".nav-btn"));
-};
-
-// =======================
-// CHECKLIST IURAN
-// =======================
-function toggleCek(el) {
-  el.classList.toggle("lunas");
+function switchTab(tabName) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".tab-content").forEach(c => c.style.display = "none");
+  
+  document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add("active");
+  document.getElementById("tab-" + tabName).style.display = "block";
 }
 
-// =======================
-// CEK SEMUA
-// =======================
-function cekSemua() {
-  document.querySelectorAll(".cek-btn").forEach(btn => {
-    btn.classList.add("lunas");
-  });
-}
-
-// =======================
-// RESET SEMUA
-// =======================
-function resetSemua() {
-  document.querySelectorAll(".cek-btn").forEach(btn => {
-    btn.classList.remove("lunas");
-  });
-}
-
-// =======================
-// TAMBAH PENGELUARAN (DUMMY)
-// =======================
-function tambahPengeluaran() {
-  alert("Pengeluaran disimpan (dummy dulu 😄)");
+function formatRupiah(num) {
+  return "Rp " + parseInt(num || 0).toLocaleString("id-ID");
 }
 
 async function loadDashboard() {
-  const id_kelas = localStorage.getItem("kelasAktif");
-
-  const res = await fetch(`../API/get_dashboard.php?id_kelas=${id_kelas}`);
-  const data = await res.json();
-
-  document.getElementById("saldo").innerText = "Rp " + data.saldo;
-  document.getElementById("sudah").innerText = data.sudah + " / " + data.total_siswa;
-  document.getElementById("belum").innerText = data.belum + " siswa";
-}
-
-async function loadPengeluaran() {
-  const id_kelas = localStorage.getItem("kelasAktif");
-
-  const res = await fetch(`../API/get_pengeluaran.php?id_kelas=${id_kelas}`);
-  const data = await res.json();
-
-  const tbody = document.getElementById("tabel-pengeluaran");
-  tbody.innerHTML = "";
-
-  data.forEach(item => {
-    tbody.innerHTML += `
-      <tr>
-        <td>${item.tanggal}</td>
-        <td>${item.deskripsi}</td>
-        <td>Rp ${item.nominal}</td>
-      </tr>
-    `;
-  });
-}
-
-async function loadRiwayat() {
-  const id_kelas = localStorage.getItem("kelasAktif");
-
-  const res = await fetch(`../API/get_riwayat.php?id_kelas=${id_kelas}`);
-  const data = await res.json();
-
-  const tbody = document.getElementById("tabel-riwayat");
-  tbody.innerHTML = "";
-
-  data.forEach(item => {
-    tbody.innerHTML += `
-      <tr>
-        <td>${item.tanggal}</td>
-        <td>${item.jenis}</td>
-        <td>Rp ${item.nominal}</td>
-      </tr>
-    `;
-  });
+  try {
+    const res = await fetch("../API/get_dashboard.php?id_kelas=" + idKelas);
+    const data = await res.json();
+    
+    if (data.status === "success") {
+      document.getElementById("total-saldo").textContent = formatRupiah(data.saldo);
+      document.getElementById("total-masuk").textContent = formatRupiah(data.pemasukan);
+      document.getElementById("total-keluar").textContent = formatRupiah(data.pengeluaran);
+    }
+  } catch (err) {
+    console.error("Error load dashboard:", err);
+  }
 }
 
 async function loadSiswa() {
-  const id_kelas = localStorage.getItem("kelasAktif");
+  try {
+    const res = await fetch("../API/get_siswa.php?id_kelas=" + idKelas);
+    const data = await res.json();
+    
+    const select = document.getElementById("select-siswa");
+    const tbody = document.getElementById("tbody-siswa");
+    
+    select.innerHTML = '<option value="">-- Pilih Siswa --</option>';
+    tbody.innerHTML = "";
+    
+    if (data.status === "success" && data.data) {
+      data.data.forEach(s => {
+        select.innerHTML += `<option value="${s.nis}">${s.nama_siswa}</option>`;
+        tbody.innerHTML += `
+          <tr>
+            <td>${s.nis}</td>
+            <td>${s.nama_siswa}</td>
+            <td>${formatRupiah(s.total_bayar)}</td>
+          </tr>
+        `;
+      });
+    }
+  } catch (err) {
+    console.error("Error load siswa:", err);
+  }
+}
 
-  const res = await fetch(`../API/get_siswa.php?id_kelas=${id_kelas}`);
-  const data = await res.json();
+async function loadPengeluaran() {
+  try {
+    const res = await fetch("../API/get_pengeluaran.php?id_kelas=" + idKelas);
+    const data = await res.json();
+    
+    const tbody = document.getElementById("tbody-pengeluaran");
+    tbody.innerHTML = "";
+    
+    if (data.status === "success" && data.data) {
+      data.data.forEach(p => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${p.tanggal}</td>
+            <td>${p.deskripsi}</td>
+            <td>${formatRupiah(p.nominal)}</td>
+          </tr>
+        `;
+      });
+    }
+  } catch (err) {
+    console.error("Error load pengeluaran:", err);
+  }
+}
 
-  const tbody = document.getElementById("tabel-siswa-data");
-  tbody.innerHTML = "";
+async function loadRiwayat() {
+  try {
+    const res = await fetch("../API/get_riwayat.php?id_kelas=" + idKelas);
+    const data = await res.json();
+    
+    const tbody = document.getElementById("tbody-riwayat");
+    tbody.innerHTML = "";
+    
+    if (data.status === "success" && data.data) {
+      data.data.forEach(r => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${r.tanggal}</td>
+            <td>${r.nama_siswa}</td>
+            <td>${formatRupiah(r.nominal)}</td>
+          </tr>
+        `;
+      });
+    }
+  } catch (err) {
+    console.error("Error load riwayat:", err);
+  }
+}
 
-  data.forEach((s, i) => {
-    tbody.innerHTML += `
-      <tr>
-        <td>${i+1}</td>
-        <td>${s.nama_siswa}</td>
-        <td>Rp ${s.total}</td>
-      </tr>
-    `;
-  });
+async function tambahKas() {
+  const nis = document.getElementById("select-siswa").value;
+  const nominal = document.getElementById("nominal-kas").value;
+  
+  if (!nis) {
+    alert("Pilih siswa terlebih dahulu!");
+    return;
+  }
+  if (!nominal || nominal <= 0) {
+    alert("Masukkan nominal yang valid!");
+    return;
+  }
+  
+  try {
+    const res = await fetch("../API/tambah_kas.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nis, id_kelas: idKelas, nominal })
+    });
+    
+    const data = await res.json();
+    
+    if (data.status === "success") {
+      alert("Pembayaran berhasil disimpan!");
+      loadDashboard();
+      loadSiswa();
+      loadRiwayat();
+    } else {
+      alert(data.message || "Gagal menyimpan pembayaran!");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Error koneksi ke server!");
+  }
 }
 
 async function tambahPengeluaran() {
-  const id_kelas = localStorage.getItem("kelasAktif");
-  const deskripsi = document.getElementById("desk").value;
-  const nominal = document.getElementById("nominal").value;
-
-  await fetch("../API/tambah_pengeluaran.php", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      id_kelas,
-      deskripsi,
-      nominal
-    })
-  });
-
-  loadPengeluaran();
-  loadDashboard();
-}
-
-window.onload = () => {
-  tampilSub("sub-ringkasan", document.querySelector(".nav-btn"));
-
-  loadDashboard();
-  loadPengeluaran();
-  loadRiwayat();
-  loadSiswa();
-
-  // 🔒 ROLE CONTROL
-  const role = localStorage.getItem("role");
-
-  if (role === "walas") {
-    // disable input pengeluaran
-    document.getElementById("desk").disabled = true;
-    document.getElementById("nominal").disabled = true;
-
-    // disable tombol simpan
-    const btn = document.querySelector("#sub-pengeluaran button");
-    if (btn) btn.disabled = true;
+  const deskripsi = document.getElementById("desc-pengeluaran").value;
+  const nominal = document.getElementById("nominal-pengeluaran").value;
+  
+  if (!deskripsi) {
+    alert("Masukkan deskripsi pengeluaran!");
+    return;
   }
-};
+  if (!nominal || nominal <= 0) {
+    alert("Masukkan nominal yang valid!");
+    return;
+  }
+  
+  try {
+    const res = await fetch("../API/tambah_pengeluaran.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id_kelas: idKelas, deskripsi, nominal })
+    });
+    
+    const data = await res.json();
+    
+    if (data.status === "success") {
+      alert("Pengeluaran berhasil dicatat!");
+      document.getElementById("desc-pengeluaran").value = "";
+      document.getElementById("nominal-pengeluaran").value = "";
+      loadDashboard();
+      loadPengeluaran();
+    } else {
+      alert(data.message || "Gagal menyimpan pengeluaran!");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Error koneksi ke server!");
+  }
+}

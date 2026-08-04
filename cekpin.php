@@ -1,35 +1,32 @@
 <?php
-header("Content-Type: application/json");
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
+header('Access-Control-Allow-Methods: POST');
+header('Access-Control-Allow-Headers: Content-Type');
+
 include "koneksi.php";
 
-// ambil data dari JS
 $data = json_decode(file_get_contents("php://input"), true);
 
-$id_kelas = $data['id_kelas'] ?? null;
-$pin = $data['pin'] ?? null;
+$id_kelas = mysqli_real_escape_string($koneksi, $data['id_kelas'] ?? '');
+$pin = mysqli_real_escape_string($koneksi, $data['pin'] ?? '');
 
-// validasi basic
-if (!$id_kelas || !$pin) {
-    echo json_encode(["status" => "error", "message" => "Data tidak lengkap"]);
+if (empty($id_kelas) || empty($pin)) {
+    echo json_encode(["status" => "error", "message" => "ID Kelas dan PIN harus diisi"]);
     exit;
 }
 
-// query cek PIN
-$query = "SELECT * FROM kelas WHERE id_kelas = ? AND pin_kelas = ?";
-$stmt = mysqli_prepare($koneksi, $query);
-
-mysqli_stmt_bind_param($stmt, "ii", $id_kelas, $pin);
-mysqli_stmt_execute($stmt);
-
-$result = mysqli_stmt_get_result($stmt);
+$query = "SELECT * FROM kelas WHERE id_kelas='$id_kelas' AND pin_kelas='$pin'";
+$result = mysqli_query($koneksi, $query);
 
 if (mysqli_num_rows($result) > 0) {
+    $kelas = mysqli_fetch_assoc($result);
     echo json_encode([
-        "status" => "success"
+        "status" => "success",
+        "nama_kelas" => $kelas['nama_kelas'],
+        "jurusan" => $kelas['jurusan']
     ]);
 } else {
-    echo json_encode([
-        "status" => "fail"
-    ]);
+    echo json_encode(["status" => "error", "message" => "PIN salah!"]);
 }
 ?>

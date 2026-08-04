@@ -1,35 +1,33 @@
 <?php
-include '../koneksi.php';
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
 
-$id_kelas = $_GET['id_kelas'];
+include "../koneksi.php";
 
-// saldo
-$kas = mysqli_fetch_assoc(mysqli_query($koneksi,
-"SELECT SUM(nominal) as total FROM kas WHERE id_kelas='$id_kelas'"
-));
+$id_kelas = mysqli_real_escape_string($koneksi, $_GET['id_kelas'] ?? '');
 
-// pengeluaran
-$keluar = mysqli_fetch_assoc(mysqli_query($koneksi,
-"SELECT SUM(nominal) as total FROM pengeluaran WHERE id_kelas='$id_kelas'"
-));
+if (empty($id_kelas)) {
+    echo json_encode(["status" => "error", "message" => "ID Kelas diperlukan"]);
+    exit;
+}
 
-// siswa
-$total_siswa = mysqli_num_rows(mysqli_query($koneksi,
-"SELECT * FROM siswa WHERE id_kelas='$id_kelas'"
-));
+// Total Pemasukan
+$qMasuk = "SELECT COALESCE(SUM(nominal), 0) as total FROM kas WHERE id_kelas='$id_kelas'";
+$rMasuk = mysqli_query($koneksi, $qMasuk);
+$pemasukan = mysqli_fetch_assoc($rMasuk)['total'];
 
-// sudah bayar minggu ini (pakai minggu terbaru)
-$minggu = mysqli_fetch_assoc(mysqli_query($koneksi,
-"SELECT MAX(minggu) as m FROM kas WHERE id_kelas='$id_kelas'"
-))['m'] ?? 1;
+// Total Pengeluaran
+$qKeluar = "SELECT COALESCE(SUM(nominal), 0) as total FROM pengeluaran WHERE id_kelas='$id_kelas'";
+$rKeluar = mysqli_query($koneksi, $qKeluar);
+$pengeluaran = mysqli_fetch_assoc($rKeluar)['total'];
 
-$sudah = mysqli_num_rows(mysqli_query($koneksi,
-"SELECT DISTINCT nis FROM kas WHERE id_kelas='$id_kelas' AND minggu='$minggu'"
-));
+// Saldo
+$saldo = $pemasukan - $pengeluaran;
 
 echo json_encode([
-  "saldo" => ($kas['total'] ?? 0) - ($keluar['total'] ?? 0),
-  "total_siswa" => $total_siswa,
-  "sudah" => $sudah,
-  "belum" => $total_siswa - $sudah
+    "status" => "success",
+    "pemasukan" => $pemasukan,
+    "pengeluaran" => $pengeluaran,
+    "saldo" => $saldo
 ]);
+?>

@@ -3,149 +3,135 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KasKu - Dashboard Kelas</title>
+  <title>Dashboard Kas - KasKu</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-  <div class="layout">
-    <nav class="sidebar">
-      <div class="logo-sidebar">
-        <h2>💰 KasKu</h2>
-        <p id="label-kelas-sidebar">Kelas XII-A</p>
-      </div>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <h1 class="header-title">KasKu</h1>
+      <span class="header-kelas" id="header-kelas">Kelas: -</span>
+    </div>
+    <div class="header-right">
+      <span id="header-nama">Bendahara</span>
+      <button class="btn-logout" onclick="logout()">Keluar</button>
+    </div>
+  </header>
 
-      <div class="nav-group">
-        <div class="nav-label">Menu Utama</div>
-        <button class="nav-btn aktif" onclick="tampilSub('sub-ringkasan', this)">📊 Ringkasan</button>
-        <button class="nav-btn" onclick="tampilSub('sub-iuran', this)">✅ Input Iuran</button>
-        <button class="nav-btn" onclick="tampilSub('sub-pengeluaran', this)">🛒 Pengeluaran</button>
-        <button class="nav-btn" onclick="tampilSub('sub-riwayat', this)">📋 Riwayat</button>
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <!-- SUMMARY CARDS -->
+    <div class="summary-cards">
+      <div class="summary-card card-saldo">
+        <div class="card-label">Total Saldo</div>
+        <div class="card-value" id="total-saldo">Rp 0</div>
       </div>
-
-      <div class="nav-group">
-        <div class="nav-label">Lainnya</div>
-        <button class="nav-btn" onclick="tampilSub('sub-siswa', this)">👤 Data Siswa</button>
+      <div class="summary-card card-masuk">
+        <div class="card-label">Pemasukan</div>
+        <div class="card-value" id="total-masuk">Rp 0</div>
       </div>
+      <div class="summary-card card-keluar">
+        <div class="card-label">Pengeluaran</div>
+        <div class="card-value" id="total-keluar">Rp 0</div>
+      </div>
+    </div>
 
-      <div class="sidebar-bawah">
-        <div class="user-info">
-          <div class="user-avatar">👤</div>
-          <div>
-            <div class="user-nama" id="nama-user-sidebar">Pengguna Kelas</div>
-            <div class="user-role" id="role-sidebar">XII-A</div>
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" data-tab="bayar" onclick="switchTab('bayar')">Bayar Kas</button>
+      <button class="tab" data-tab="pengeluaran" onclick="switchTab('pengeluaran')">Pengeluaran</button>
+      <button class="tab" data-tab="riwayat" onclick="switchTab('riwayat')">Riwayat</button>
+    </div>
+
+    <!-- TAB CONTENT: BAYAR KAS -->
+    <div class="tab-content" id="tab-bayar">
+      <div class="form-section">
+        <h3>Input Pembayaran Kas</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Pilih Siswa</label>
+            <select id="select-siswa"></select>
+          </div>
+          <div class="form-group">
+            <label>Nominal (Rp)</label>
+            <input type="number" id="nominal-kas" placeholder="5000" value="5000">
           </div>
         </div>
-      </div>
-    </nav>
-
-    <div class="konten-utama">
-      <div class="topbar">
-        <h3 id="judul-topbar">Ringkasan Kas</h3>
-        <div class="topbar-kanan">
-          <button class="btn btn-abu btn-sm" onclick="window.location.href='pilih_kelas.html'">← Ganti Kelas</button>
-        </div>
+        <button class="btn-primary" onclick="tambahKas()">Simpan Pembayaran</button>
       </div>
 
-      <!-- ================= RINGKASAN ================= -->
-      <div id="sub-ringkasan" class="isi">
-        <div class="baris-stat">
-          <div class="stat-kartu biru">
-            <div class="stat-ikon">💰</div>
-            <div class="stat-label">Saldo Sekarang</div>
-            <div class="stat-nilai" id="saldo">Rp 0</div>
-          </div>
-
-          <div class="stat-kartu hijau">
-            <div class="stat-ikon">✅</div>
-            <div class="stat-label">Sudah Bayar</div>
-            <div class="stat-nilai" id="sudah">0 / 0</div>
-          </div>
-
-          <div class="stat-kartu merah">
-            <div class="stat-ikon">⏳</div>
-            <div class="stat-label">Belum Bayar</div>
-            <div class="stat-nilai" id="belum">0 siswa</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ================= IURAN ================= -->
-      <div id="sub-iuran" class="isi" style="display:none">
-        <div class="tabel-wrap">
-          <table class="checklist-tabel">
+      <div class="list-section">
+        <h3>Daftar Siswa</h3>
+        <div class="table-wrap">
+          <table class="data-table">
             <thead>
               <tr>
-                <th>#</th>
+                <th>NIS</th>
                 <th>Nama Siswa</th>
-                <th>Total</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="tabel-siswa"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- ================= PENGELUARAN ================= -->
-      <div id="sub-pengeluaran" class="isi" style="display:none">
-        <div class="kartu">
-          <h4>📝 Catat Pengeluaran</h4>
-
-          <input type="text" id="desk" placeholder="Nama pengeluaran">
-          <input type="number" id="nominal" placeholder="Jumlah">
-
-          <button onclick="tambahPengeluaran()">Simpan</button>
-        </div>
-
-        <div class="tabel-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Keterangan</th>
-                <th>Jumlah</th>
-              </tr>
-            </thead>
-            <tbody id="tabel-pengeluaran"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- ================= RIWAYAT ================= -->
-      <div id="sub-riwayat" class="isi" style="display:none">
-        <div class="tabel-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Jenis</th>
-                <th>Nominal</th>
-              </tr>
-            </thead>
-            <tbody id="tabel-riwayat"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- ================= DATA SISWA ================= -->
-      <div id="sub-siswa" class="isi" style="display:none">
-        <div class="tabel-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Nama</th>
                 <th>Total Bayar</th>
               </tr>
             </thead>
-            <tbody id="tabel-siswa-data"></tbody>
+            <tbody id="tbody-siswa"></tbody>
           </table>
         </div>
       </div>
-
     </div>
-  </div>
+
+    <!-- TAB CONTENT: PENGELUARAN -->
+    <div class="tab-content" id="tab-pengeluaran" style="display:none;">
+      <div class="form-section">
+        <h3>Catat Pengeluaran</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Deskripsi</label>
+            <input type="text" id="desc-pengeluaran" placeholder="Contoh: Beli spidol">
+          </div>
+          <div class="form-group">
+            <label>Nominal (Rp)</label>
+            <input type="number" id="nominal-pengeluaran" placeholder="10000">
+          </div>
+        </div>
+        <button class="btn-primary" onclick="tambahPengeluaran()">Simpan Pengeluaran</button>
+      </div>
+
+      <div class="list-section">
+        <h3>Daftar Pengeluaran</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Deskripsi</th>
+                <th>Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-pengeluaran"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB CONTENT: RIWAYAT -->
+    <div class="tab-content" id="tab-riwayat" style="display:none;">
+      <div class="list-section">
+        <h3>Riwayat Pembayaran Kas</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Nama Siswa</th>
+                <th>Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-riwayat"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
 
   <script src="dashboard.js"></script>
 </body>

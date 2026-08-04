@@ -1,20 +1,29 @@
 <?php
-include '../koneksi.php';
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
 
-$id_kelas = $_GET['id_kelas'];
+include "../koneksi.php";
 
-$q = mysqli_query($koneksi,"
-SELECT s.nis, s.nama_siswa,
-COALESCE(SUM(k.nominal),0) as total
-FROM siswa s
-LEFT JOIN kas k ON s.nis = k.nis
-WHERE s.id_kelas='$id_kelas'
-GROUP BY s.nis
-");
+$id_kelas = mysqli_real_escape_string($koneksi, $_GET['id_kelas'] ?? '');
 
-$data = [];
-while($r = mysqli_fetch_assoc($q)){
-  $data[] = $r;
+if (empty($id_kelas)) {
+    echo json_encode(["status" => "error", "message" => "ID Kelas diperlukan"]);
+    exit;
 }
 
-echo json_encode($data);
+$query = "SELECT s.nis, s.nama_siswa, COALESCE(SUM(k.nominal), 0) as total_bayar 
+          FROM siswa s 
+          LEFT JOIN kas k ON s.nis = k.nis 
+          WHERE s.id_kelas='$id_kelas' 
+          GROUP BY s.nis, s.nama_siswa 
+          ORDER BY s.nama_siswa";
+
+$result = mysqli_query($koneksi, $query);
+$data = [];
+
+while ($row = mysqli_fetch_assoc($result)) {
+    $data[] = $row;
+}
+
+echo json_encode(["status" => "success", "data" => $data]);
+?>

@@ -3,186 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KasKu - Dashboard Admin</title>
+  <title>Admin Panel - KasKu</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
-  <div class="layout">
-    <nav class="sidebar" style="display: flex; flex-direction: column; justify-content: space-between;">
-      <div>
-        <div class="logo-sidebar">
-          <h2 style="color:var(--abu-tua)">🛡️ Admin</h2>
-          <p>Panel Admin Sekolah</p>
-        </div>  
-        <div class="nav-group">
-          <div class="nav-label">Menu Admin</div>
-          <button class="nav-btn aktif" onclick="tampilAdmin('adm-pin', this)">🔐 Kelola PIN</button>
-        </div>
-      </div>
+  <header class="header">
+    <div class="header-left">
+      <h1 class="header-title">KasKu Admin</h1>
+    </div>
+    <div class="header-right">
+      <span>Administrator</span>
+      <button class="btn-logout" onclick="logout()">Keluar</button>
+    </div>
+  </header>
 
-      <div class="sidebar-footer" style="margin-top: auto;">
-        <div class="user-info" style="background:var(--biru-muda); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 8px;">
-          <div class="user-avatar" style="background:transparent; font-size: 20px;">🛡️</div>
-          <div>
-            <div class="user-nama" style="font-weight: 600; font-size: 14px;">Admin Sekolah</div>
-            <div class="user-role" style="font-size: 12px; color: var(--abu-tua);">Kelola PIN Kelas</div>
-          </div>
-        </div>
-        <button class="btn btn-abu btn-sm" style="width:100%; text-align: center; font-weight: 600;" onclick="window.location.href='index.html'">
-          ← Keluar
-        </button>
-      </div>
-    </nav>
-
-    <div class="konten-utama">
-      <div class="topbar">
-        <h3 id="judul-admin">Kelola PIN Kelas</h3>
-        <div class="topbar-kanan">
-          <button class="btn btn-merah btn-sm" onclick="window.location.href='index.html'">🚪 Logout</button>
-        </div>
-      </div>
-
-      <div id="adm-pin" class="isi">
-        <div class="info-box info-merah" style="margin-bottom:18px">
-          ⚠️ <strong>Perhatian:</strong> Setelah reset PIN, segera kabari wali kelasnya. PIN lama langsung tidak berlaku!
-        </div>
-        <div class="info-box info-biru" style="margin-bottom:18px">
-          🔒 Admin hanya bisa mengelola PIN kelas. Untuk melihat atau edit data kas, wali kelas harus login menggunakan PIN kelas masing-masing.
-        </div>
-
-        <div style="display:flex;gap:8px;margin-bottom:16px;align-items:center">
-          <input type="text" placeholder="🔍 Cari kelas / wali kelas..." style="padding:8px 12px;border:1px solid var(--border);border-radius:8px;font-family:'Poppins',sans-serif;font-size:13px;outline:none;width:260px">
-          <div style="margin-left:auto">
-            <button class="btn btn-biru btn-sm">+ Tambah Kelas</button>
-          </div>
-        </div>
-
-        <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--abu-tua);margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--border)">Kelas XII</p>
-        <div class="tabel-wrap" style="margin-bottom:18px">
-          <table>
-            <thead><tr><th>Kelas</th><th>Jurusan</th><th>Wali Kelas</th><th>PIN Aktif</th><th>Terakhir Diubah</th><th></th></tr></thead>
-            <tbody>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">XII-A</td>
-                <td style="color:var(--abu-tua);font-size:12px">RPL</td>
-                <td>Bpk. Hendra</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">4821</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">XII-B</td>
-                <td style="color:var(--abu-tua);font-size:12px">TKJ</td>
-                <td>Bpk. Darmawan</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">7734</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">XII-C</td>
-                <td style="color:var(--abu-tua);font-size:12px">AKL</td>
-                <td>Ibu Sari</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">3312</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">XII-D</td>
-                <td style="color:var(--abu-tua);font-size:12px">BDP</td>
-                <td>Ibu Tuti</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">9901</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--abu-tua);margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--border)">Kelas XI</p>
-        <div class="tabel-wrap" style="margin-bottom:18px">
-          <table>
-            <thead><tr><th>Kelas</th><th>Jurusan</th><th>Wali Kelas</th><th>PIN Aktif</th><th>Terakhir Diubah</th><th></th></tr></thead>
-            <tbody>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">XI-A</td>
-                <td style="color:var(--abu-tua);font-size:12px">RPL</td>
-                <td>Ibu Rini</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">2291</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">XI-B</td>
-                <td style="color:var(--abu-tua);font-size:12px">TKJ</td>
-                <td>Ibu Dewi</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">5563</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">XI-C</td>
-                <td style="color:var(--abu-tua);font-size:12px">AKL</td>
-                <td>Bpk. Fajar</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">1147</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">XI-D</td>
-                <td style="color:var(--abu-tua);font-size:12px">BDP</td>
-                <td>Bpk. Andi</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">6628</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--abu-tua);margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--border)">Kelas X</p>
-        <div class="tabel-wrap">
-          <table>
-            <thead><tr><th>Kelas</th><th>Jurusan</th><th>Wali Kelas</th><th>PIN Aktif</th><th>Terakhir Diubah</th><th></th></tr></thead>
-            <tbody>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">X-A</td>
-                <td style="color:var(--abu-tua);font-size:12px">RPL</td>
-                <td>Bpk. Yusuf</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">8834</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">X-B</td>
-                <td style="color:var(--abu-tua);font-size:12px">TKJ</td>
-                <td>Ibu Nana</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">4459</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">X-C</td>
-                <td style="color:var(--abu-tua);font-size:12px">AKL</td>
-                <td>Ibu Laras</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">7712</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-              <tr>
-                <td style="font-weight:700;font-size:1rem">X-D</td>
-                <td style="color:var(--abu-tua);font-size:12px">BDP</td>
-                <td>Bpk. Rizal</td>
-                <td><span style="font-size:1.1rem;font-weight:700;color:var(--biru);letter-spacing:4px">3380</span></td>
-                <td style="color:var(--abu-tua);font-size:12px">2 Jan 2025</td>
-                <td><button class="btn btn-abu btn-sm" onclick="resetPin(this)">🔄 Reset PIN</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+  <main class="main-content">
+    <div class="form-section">
+      <h3>Daftar Kelas</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Kelas</th>
+              <th>Jurusan</th>
+              <th>Wali Kelas</th>
+              <th>PIN</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-kelas"></tbody>
+        </table>
       </div>
     </div>
-  </div>
+  </main>
 
   <script src="admin.js"></script>
 </body>

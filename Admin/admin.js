@@ -1,71 +1,71 @@
-// Fungsi untuk memunculkan tab/halaman menu
-function tampilAdmin(idTarget, btn) {
-  // Sembunyikan semua div yang punya class 'isi'
-  const semuaIsi = document.querySelectorAll('.isi');
-  semuaIsi.forEach(el => {
-    el.style.display = 'none';
-  });
-
-  // Tampilkan div target yang diklik
-  const target = document.getElementById(idTarget);
-  if (target) {
-    target.style.display = 'block';
-  }
-
-  // Atur class 'aktif' pada tombol menu
-  if (btn) {
-    const semuaBtn = document.querySelectorAll('.nav-btn');
-    semuaBtn.forEach(el => el.classList.remove('aktif'));
-    btn.classList.add('aktif');
-  }
-}
-
-// Menjalankan tab pertama kali saat halaman dimuat agar data tidak "hilang"
 document.addEventListener("DOMContentLoaded", () => {
-  const btnAktif = document.querySelector('.nav-btn.aktif');
-  if (btnAktif) {
-    tampilAdmin('adm-pin', btnAktif);
-  } else {
-    // Jika tidak ada tombol yang aktif, panggil manual
-    tampilAdmin('adm-pin', null);
+  const role = localStorage.getItem("role");
+  if (role !== "admin") {
+    alert("Akses ditolak! Anda bukan admin.");
+    window.location.href = "../LogRegis/index.html";
+    return;
   }
+  loadKelas();
 });
 
-function resetPin(btn) {
-  const row = btn.closest('tr');
-  const kelas = row.children[0].innerText.trim(); // contoh: XII-A
-
-  fetch('reset_pin.php', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ kelas: kelas })
-  })
-  .then(res => res.json())
-  .then(data => {
-    if (data.success) {
-      const pinSpan = row.querySelector('span[style*="letter-spacing"]');
-      pinSpan.textContent = data.pin;
-
-      const teksAwal = btn.textContent;
-      btn.textContent = '✅ Berhasil';
-      btn.classList.replace('btn-abu', 'btn-hijau');
-
-      setTimeout(() => {
-        btn.textContent = teksAwal;
-        btn.classList.replace('btn-hijau', 'btn-abu');
-      }, 1500);
-    } else {
-      alert("Gagal reset PIN");
-    }
-  })
-  .catch(err => {
-    console.error(err);
-    alert("Error koneksi ke server");
-  });
+function logout() {
+  localStorage.clear();
+  window.location.href = "../LogRegis/index.html";
 }
 
-function logoutAdmin() {
-  window.location.href = 'index.html';
+async function loadKelas() {
+  try {
+    const res = await fetch("get_kelas.php");
+    const data = await res.json();
+    
+    const tbody = document.getElementById("tbody-kelas");
+    tbody.innerHTML = "";
+    
+    if (data.status === "success" && data.data) {
+      data.data.forEach(k => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${k.nama_kelas}</td>
+            <td>${k.jurusan}</td>
+            <td>${k.wali_kelas}</td>
+            <td><code>${k.pin_kelas}</code></td>
+            <td>
+              <button class="btn-small" onclick="resetPin(${k.id_kelas})">Reset PIN</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+  } catch (err) {
+    console.error("Error load kelas:", err);
+  }
+}
+
+async function resetPin(idKelas) {
+  const newPin = prompt("Masukkan PIN baru (4 digit):");
+  
+  if (!newPin || newPin.length !== 4 || isNaN(newPin)) {
+    alert("PIN harus 4 digit angka!");
+    return;
+  }
+  
+  try {
+    const res = await fetch("reset_pin.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id_kelas: idKelas, pin_baru: newPin })
+    });
+    
+    const data = await res.json();
+    
+    if (data.status === "success") {
+      alert("PIN berhasil direset!");
+      loadKelas();
+    } else {
+      alert(data.message || "Gagal reset PIN!");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Error koneksi ke server!");
+  }
 }
