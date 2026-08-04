@@ -4,9 +4,8 @@ $host = "localhost";
 $user = "root";
 $pass = "";  // Default XAMPP password kosong
 $db   = "miaw";
-$port = 3307; // Port default MySQL
 
-$koneksi = mysqli_connect($host, $user, $pass, $db, $port);
+$koneksi = mysqli_connect($host, $user, $pass, $db,);
 
 if (!$koneksi) {
     die(json_encode([
