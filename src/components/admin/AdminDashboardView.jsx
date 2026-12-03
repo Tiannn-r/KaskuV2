@@ -156,7 +156,7 @@ export function AdminDashboardView({
         <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center justify-between">
           <div>
             <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
-              Saldo Kas
+              Saldo Kas Keseluruhan
             </div>
             <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
               {formatRupiah(totalSaldoSekolah)}
