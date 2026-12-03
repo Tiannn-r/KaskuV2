@@ -3,7 +3,6 @@ import { cookies } from "next/headers";
 import { GraduationCap, LogOut, ArrowLeftRight, User, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { logoutAction } from "@/actions/authActions";
-import { clearKioskAction } from "@/actions/pinActions";
 import { Logo } from "@/components/ui/Logo";
 
 export default async function DashboardLayout({ children }) {
@@ -102,15 +101,13 @@ export default async function DashboardLayout({ children }) {
 
           {/* Right User & Actions */}
           <div className="flex items-center gap-2.5 sm:gap-4">
-            <form action={clearKioskAction}>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-brand-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-brand-400 dark:hover:bg-slate-800 transition-colors"
-              >
-                <ArrowLeftRight className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">Ganti Kelas</span>
-              </button>
-            </form>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-600 hover:text-brand-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-brand-400 dark:hover:bg-slate-800 transition-colors"
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">Ganti Kelas</span>
+            </Link>
 
             {/* User Profile Pill */}
             <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">

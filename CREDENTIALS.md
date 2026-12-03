@@ -34,23 +34,23 @@ Data berikut juga terdaftar pada daftar pengguna di Panel Admin (`/admin` → ta
 
 ---
 
-## 3. Daftar PIN Akses Kelas (`/`)
+## 3. Akses Kelas (`/kelas/[id]`)
 
-Untuk membuka halaman kas kelas (`/kelas/[id]`) melalui halaman pemilihan kelas (`/`), gunakan 4 digit PIN masing-masing kelas berikut:
+Pengguna yang sudah login dapat langsung mengklik kelas di halaman utama (`/`) untuk melihat kas kelas (`/kelas/[id]`) **tanpa perlu memasukkan PIN**. Hak ubah data (input iuran & pengeluaran) tetap hanya tersedia untuk peran **Bendahara** dan **Administrator**.
 
-| ID | Kelas | Tingkat | Jurusan | Wali Kelas | PIN Kelas |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `1` | `XII-A` | XII | RPL | Bpk. Hendra S.Kom | `1234` |
-| `2` | `XII-B` | XII | TKJ | Ibu Nurul M.Pd | `2345` |
-| `3` | `XII-C` | XII | AKL | Bpk. Rahmat S.E | `3456` |
-| `4` | `XII-D` | XII | BDP | Ibu Desi S.Pd | `4567` |
-| `5` | `XI-A` | XI | RPL | Bpk. Bagus S.T | `5678` |
-| `6` | `XI-B` | XI | TKJ | Ibu Siti M.Kom | `6789` |
-| `7` | `XI-C` | XI | AKL | Bpk. Tri Wibowo | `7890` |
-| `8` | `XI-D` | XI | BDP | Ibu Ratna S.E | `8901` |
-| `9` | `X-A` | X | RPL | Bpk. Joko Susilo | `9012` |
-| `10` | `X-B` | X | TKJ | Ibu Eka Wahyuni | `0123` |
-| `11` | `X-C` | X | AKL | Bpk. Budi Pratama | `1122` |
-| `12` | `X-D` | X | BDP | Ibu Lestari S.Pd | `2233` |
+### Daftar Master Kelas (`MOCK_KELAS`)
 
-> **PIN Demo Universal:** Pada mode demo lokal / fallback di `verifyClassPin`, PIN `1234` juga dapat digunakan untuk membuka semua kelas.
+| ID | Kelas | Tingkat | Jurusan | Wali Kelas |
+| :--- | :--- | :--- | :--- | :--- |
+| `1` | `XII-A` | XII | RPL | Bpk. Hendra S.Kom |
+| `2` | `XII-B` | XII | TKJ | Ibu Nurul M.Pd |
+| `3` | `XII-C` | XII | AKL | Bpk. Rahmat S.E |
+| `4` | `XII-D` | XII | BDP | Ibu Desi S.Pd |
+| `5` | `XI-A` | XI | RPL | Bpk. Bagus S.T |
+| `6` | `XI-B` | XI | TKJ | Ibu Siti M.Kom |
+| `7` | `XI-C` | XI | AKL | Bpk. Tri Wibowo |
+| `8` | `XI-D` | XI | BDP | Ibu Ratna S.E |
+| `9` | `X-A` | X | RPL | Bpk. Joko Susilo |
+| `10` | `X-B` | X | TKJ | Ibu Eka Wahyuni |
+| `11` | `X-C` | X | AKL | Bpk. Budi Pratama |
+| `12` | `X-D` | X | BDP | Ibu Lestari S.Pd |

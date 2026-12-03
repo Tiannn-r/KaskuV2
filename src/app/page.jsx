@@ -142,7 +142,7 @@ export default async function HomePage() {
           </h1>
 
           <p className="text-xs sm:text-sm text-white/80 max-w-xl mx-auto lg:mx-0 leading-relaxed font-normal">
-            Pantau saldo, iuran siswa, dan pengeluaran via 4-digit PIN.
+            Pantau saldo, iuran siswa, dan pengeluaran setiap kelas secara langsung.
           </p>
 
           {/* Quick Feature Badges */}
@@ -150,7 +150,7 @@ export default async function HomePage() {
             <div className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-2.5 text-left">
               <ShieldCheck className="w-4 h-4 text-emerald-300 mb-1" />
               <div className="font-semibold text-xs text-white">Aman</div>
-              <div className="text-[10px] text-white/60 mt-0.5">PIN & RLS</div>
+              <div className="text-[10px] text-white/60 mt-0.5">RBAC & RLS</div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-2.5 text-left">
               <Users className="w-4 h-4 text-blue-300 mb-1" />

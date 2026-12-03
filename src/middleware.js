@@ -39,22 +39,8 @@ export async function middleware(request) {
       }
     }
 
-    // 3. Proteksi Rute Kelas (/kelas/[id])
-    if (pathname.startsWith("/kelas/")) {
-      const classIdFromPath = pathname.split("/")[2];
-      const kioskCookie = request.cookies.get("kasku_kiosk_class_id")?.value;
-      const hasKioskAccess = kioskCookie === classIdFromPath;
-      const isStaffOrAdmin =
-        demoUser?.role === "admin" ||
-        demoUser?.role === "bendahara" ||
-        demoUser?.role === "walas";
-
-      if (!hasKioskAccess && !isStaffOrAdmin) {
-        const url = request.nextUrl.clone();
-        url.pathname = "/";
-        return NextResponse.redirect(url);
-      }
-    }
+    // 3. Rute Kelas (/kelas/[id]) dapat dikunjungi semua pengguna yang sudah login
+    //    (Hak ubah data tetap dibatasi ke Bendahara & Admin di komponen dan action)
 
     // 4. Redirect jika sudah login demo dan buka /login atau /register
     if (isAuthPage && demoUser) {
@@ -92,30 +78,8 @@ export async function middleware(request) {
     }
   }
 
-  // 3. Proteksi Rute Dashboard Kelas (/kelas/[id]/**)
-  if (pathname.startsWith("/kelas/")) {
-    const classIdFromPath = pathname.split("/")[2];
-    const kioskCookie = request.cookies.get("kasku_kiosk_class_id")?.value;
-
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role, id_kelas")
-      .eq("id", user.id)
-      .single();
-
-    const isStaffOrAdmin =
-      profile?.role === "admin" ||
-      profile?.role === "bendahara" ||
-      profile?.role === "walas";
-
-    const hasKioskAccess = kioskCookie === classIdFromPath;
-
-    if (!hasKioskAccess && !isStaffOrAdmin) {
-      const url = request.nextUrl.clone();
-      url.pathname = "/";
-      return NextResponse.redirect(url);
-    }
-  }
+  // 3. Rute Dashboard Kelas (/kelas/[id]/**) dapat dikunjungi seluruh pengguna terautentikasi
+  //    (Mutasi data kas & pengeluaran tetap dibatasi via RLS & role check untuk Bendahara/Admin)
 
   // 4. Redirect jika sudah login saat mengakses /login atau /register
   if (isAuthPage && user) {

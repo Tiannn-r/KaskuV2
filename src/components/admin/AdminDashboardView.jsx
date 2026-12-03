@@ -4,26 +4,21 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   Search,
-  KeyRound,
   ExternalLink,
   School,
   Users,
   Wallet,
-  Eye,
-  EyeOff,
   UserPlus,
   Pencil,
   Trash2,
   ShieldCheck,
   UserCheck,
-  Building,
   Mail,
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { DataTable } from "@/components/ui/DataTable";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { ResetPinModal } from "@/components/admin/ResetPinModal";
 import { UserModal } from "@/components/admin/UserModal";
 import { DeleteUserModal } from "@/components/admin/DeleteUserModal";
 import { formatRupiah } from "@/lib/utils";
@@ -36,10 +31,8 @@ export function AdminDashboardView({
   const [activeTab, setActiveTab] = useState("kelas"); // "kelas" | "users"
 
   // Kelas state
-  const [kelasList, setKelasList] = useState(initialKelasList);
+  const [kelasList] = useState(initialKelasList);
   const [searchKelas, setSearchKelas] = useState("");
-  const [showPins, setShowPins] = useState({});
-  const [selectedForReset, setSelectedForReset] = useState(null);
 
   // User Management state
   const [userList, setUserList] = useState(initialUserList);
@@ -48,17 +41,6 @@ export function AdminDashboardView({
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-
-  // Toggle reveal PIN per kelas
-  const togglePin = (id) => {
-    setShowPins((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handlePinResetSuccess = (id, newPin) => {
-    setKelasList((prev) =>
-      prev.map((k) => (k.id === id ? { ...k, pin: newPin } : k))
-    );
-  };
 
   // User CRUD Handlers
   const handleOpenAddUser = () => {
@@ -202,7 +184,7 @@ export function AdminDashboardView({
           }`}
         >
           <School className="w-4 h-4" />
-          <span>Kelas & PIN</span>
+          <span>Master Kelas</span>
           <span
             className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
               activeTab === "kelas" ? "bg-white/20 text-white" : "bg-slate-100 dark:bg-slate-800"
@@ -238,7 +220,7 @@ export function AdminDashboardView({
         <Card>
           <Card.Header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <Card.Title>Master Kelas & PIN</Card.Title>
+              <Card.Title>Master Kelas</Card.Title>
             </div>
 
             <div className="relative w-full sm:w-64">
@@ -260,7 +242,6 @@ export function AdminDashboardView({
                   <DataTable.Head>Kelas</DataTable.Head>
                   <DataTable.Head>Jurusan</DataTable.Head>
                   <DataTable.Head>Wali Kelas</DataTable.Head>
-                  <DataTable.Head>PIN</DataTable.Head>
                   <DataTable.Head>Saldo</DataTable.Head>
                   <DataTable.Head className="text-right">Aksi</DataTable.Head>
                 </tr>
@@ -288,53 +269,23 @@ export function AdminDashboardView({
                         {k.wali_kelas || "Belum ditugaskan"}
                       </DataTable.Cell>
 
-                      <DataTable.Cell>
-                        <div className="inline-flex items-center gap-1.5">
-                          <code className="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-mono text-xs font-bold text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
-                            {showPins[k.id] ? k.pin || "••••" : "••••"}
-                          </code>
-                          <button
-                            type="button"
-                            onClick={() => togglePin(k.id)}
-                            className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
-                            title={showPins[k.id] ? "Sembunyikan PIN" : "Tampilkan PIN"}
-                          >
-                            {showPins[k.id] ? (
-                              <EyeOff className="w-3.5 h-3.5" />
-                            ) : (
-                              <Eye className="w-3.5 h-3.5" />
-                            )}
-                          </button>
-                        </div>
-                      </DataTable.Cell>
-
                       <DataTable.Cell className="font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
                         {formatRupiah(k.saldo || 450000)}
                       </DataTable.Cell>
 
                       <DataTable.Cell className="text-right">
-                        <div className="inline-flex items-center gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setSelectedForReset(k)}
-                          >
-                            <KeyRound className="w-3.5 h-3.5 mr-1 text-brand-600" />
-                            Reset PIN
+                        <Link href={`/kelas/${k.id}`}>
+                          <Button variant="outline" size="sm" title="Buka Dashboard Kas Kelas">
+                            <ExternalLink className="w-3.5 h-3.5 mr-1 text-brand-600" />
+                            Buka
                           </Button>
-
-                          <Link href={`/kelas/${k.id}`}>
-                            <Button variant="ghost" size="sm" title="Buka Dashboard Kas Kelas">
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </Button>
-                          </Link>
-                        </div>
+                        </Link>
                       </DataTable.Cell>
                     </DataTable.Row>
                   ))
                 ) : (
                   <DataTable.Empty
-                    colSpan={6}
+                    colSpan={5}
                     message="Kelas tidak ditemukan"
                   />
                 )}
@@ -485,14 +436,6 @@ export function AdminDashboardView({
       )}
 
       {/* 5. MODALS */}
-      {/* Reset PIN Modal */}
-      <ResetPinModal
-        isOpen={!!selectedForReset}
-        onClose={() => setSelectedForReset(null)}
-        selectedKelas={selectedForReset}
-        onPinResetSuccess={handlePinResetSuccess}
-      />
-
       {/* User Create & Edit Modal */}
       <UserModal
         isOpen={isUserModalOpen}
