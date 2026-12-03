@@ -19,7 +19,7 @@ export async function loginAction(formData) {
   // 1. Fallback Otomatis Mode Demo Lokal (Jika Supabase Belum Terhubung)
   if (!isSupabaseConfigured()) {
     let role = "bendahara";
-    let targetUrl = "/kelas/1";
+    let targetUrl = "/";
     let fullName = "Bendahara Kas";
 
     if (email === "admin@kasku.com" && password === "admin123") {
@@ -28,11 +28,11 @@ export async function loginAction(formData) {
       fullName = "Administrator";
     } else if (email === "walas@kasku.com" && password === "walasWL123") {
       role = "walas";
-      targetUrl = "/kelas/1";
+      targetUrl = "/";
       fullName = "Bpk. Hendra S.Kom";
     } else if (email === "bendahara@kasku.com" && password === "bendahara123") {
       role = "bendahara";
-      targetUrl = "/kelas/1";
+      targetUrl = "/";
       fullName = "Bendahara Kas";
     } else if (
       (email === "siswa@kasku.com" || email === "user@kasku.com") &&
@@ -91,14 +91,7 @@ export async function loginAction(formData) {
 
     revalidatePath("/", "layout");
 
-    const targetUrl =
-      profile?.role === "admin"
-        ? "/admin"
-        : profile?.role === "siswa"
-        ? "/"
-        : profile?.id_kelas
-        ? `/kelas/${profile.id_kelas}`
-        : "/";
+    const targetUrl = profile?.role === "admin" ? "/admin" : "/";
 
     return { success: true, redirectUrl: targetUrl };
   } catch (err) {
@@ -117,7 +110,7 @@ export async function loginAction(formData) {
         : email.includes("siswa")
         ? "siswa"
         : "bendahara";
-      const targetUrl = role === "admin" ? "/admin" : role === "siswa" ? "/" : "/kelas/1";
+      const targetUrl = role === "admin" ? "/admin" : "/";
       const fullName =
         role === "admin"
           ? "Administrator"

@@ -78,14 +78,14 @@ describe("Server Actions Integration Tests (src/actions/)", () => {
       expect(res.error).toMatch(/wajib diisi/i);
     });
 
-    it("berhasil login dengan akun demo bendahara dan mengarahkan ke dashboard kelas", async () => {
+    it("berhasil login dengan akun demo bendahara dan mengarahkan ke halaman pilih kelas (/)", async () => {
       const formData = new FormData();
       formData.append("email", "bendahara@kasku.com");
       formData.append("password", "bendahara123");
 
       const res = await loginAction(formData);
       expect(res.success).toBe(true);
-      expect(res.redirectUrl).toBe("/kelas/1");
+      expect(res.redirectUrl).toBe("/");
     });
 
     it("berhasil login dengan akun demo admin dan mengarahkan ke /admin", async () => {
@@ -98,14 +98,14 @@ describe("Server Actions Integration Tests (src/actions/)", () => {
       expect(res.redirectUrl).toBe("/admin");
     });
 
-    it("berhasil login dengan akun demo walas dan mengarahkan ke /kelas/1", async () => {
+    it("berhasil login dengan akun demo walas dan mengarahkan ke halaman pilih kelas (/)", async () => {
       const formData = new FormData();
       formData.append("email", "walas@kasku.com");
       formData.append("password", "walasWL123");
 
       const res = await loginAction(formData);
       expect(res.success).toBe(true);
-      expect(res.redirectUrl).toBe("/kelas/1");
+      expect(res.redirectUrl).toBe("/");
     });
 
     it("berhasil login dengan akun demo siswa (user biasa) dan mengarahkan ke halaman pilih kelas (/) ", async () => {

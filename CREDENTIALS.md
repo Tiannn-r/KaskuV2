@@ -1,6 +1,6 @@
-# Kredensial Akun & PIN Kelas KasKu
+# Kredensial Akun & Akses Kelas KasKu
 
-Dokumen ini berisi daftar kredensial akun demo/pengujian dan PIN akses kelas yang digunakan pada aplikasi **KasKu** (`src/actions/authActions.js`, `src/lib/mockData.js`, dan `supabase/seed.sql`).
+Dokumen ini berisi daftar kredensial akun demo/pengujian dan akses kelas yang digunakan pada aplikasi **KasKu** (`src/actions/authActions.js`, `src/lib/mockData.js`, dan `supabase/seed.sql`).
 
 > **Catatan Keamanan:** Kredensial di bawah ini berlaku untuk **Mode Demo Lokal** (saat `NEXT_PUBLIC_SUPABASE_URL` belum dihubungkan ke proyek Supabase produksi atau masih menggunakan nilai placeholder di `.env.local`). Untuk lingkungan produksi dengan Supabase aktif, akun didaftarkan dan dikelola terpusat oleh Administrator melalui `/admin` atau Supabase Auth.
 
@@ -12,9 +12,9 @@ Gunakan salah satu akun berikut pada halaman `/login` (atau klik tombol **Cepat 
 
 | Peran | Nama Lengkap | Email | Kata Sandi | Tujuan Setelah Login | Hak Akses |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Administrator** | Administrator | `admin@kasku.com` | `admin123` | `/admin` | Kontrol penuh master kelas, reset PIN, CRUD akun pengguna, dan mutasi kas semua kelas |
-| **Bendahara** | Bendahara Kas | `bendahara@kasku.com` | `bendahara123` | `/kelas/1` | Mengelola pencatatan iuran kas & pengeluaran kelas |
-| **Wali Kelas** | Bpk. Hendra S.Kom | `walas@kasku.com` | `walasWL123` | `/kelas/1` | Pemantauan (*read-only*) saldo, iuran siswa, dan riwayat pengeluaran kelas |
+| **Administrator** | Administrator | `admin@kasku.com` | `admin123` | `/admin` | Kontrol penuh master kelas, CRUD akun pengguna, dan mutasi kas semua kelas |
+| **Bendahara** | Bendahara Kas | `bendahara@kasku.com` | `bendahara123` | `/` | Memilih kelas lalu mengelola pencatatan iuran kas & pengeluaran kelas |
+| **Wali Kelas** | Bpk. Hendra S.Kom | `walas@kasku.com` | `walasWL123` | `/` | Memilih kelas lalu memantau (*read-only*) saldo, iuran siswa, dan riwayat pengeluaran kelas |
 | **Siswa** | Rizky Pratama | `siswa@kasku.com` *(alias: `user@kasku.com`)* | `siswa123` *(alias: `user123`)* | `/` | Memilih kelas dan melihat transparansi kas kelas (*read-only*) |
 
 ---
