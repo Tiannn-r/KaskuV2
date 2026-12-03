@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "jsx": "preserve"
+  },
+  "include": ["src/**/*", ".next/types/**/*.ts"],
+  "exclude": ["(Sebelum Update - Refactor)", "node_modules", ".next"]
+}

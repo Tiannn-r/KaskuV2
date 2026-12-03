@@ -1,0 +1,6 @@
+# Vercel Deployment Ignore
+(Sebelum Update - Refactor)/
+tests/
+vitest.config.mjs
+.env.example
+.git/
