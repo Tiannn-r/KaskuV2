@@ -119,7 +119,6 @@ export function AdminDashboardView({
             <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
               {totalKelas} Kelas
             </div>
-            <div className="text-[11px] text-brand-600 mt-0.5">X, XI, XII</div>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-brand-50 text-brand-600 dark:bg-brand-950/50 dark:text-brand-400 flex items-center justify-center">
             <School className="w-5 h-5" />
@@ -134,7 +133,6 @@ export function AdminDashboardView({
             <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
               {userList.length} Akun
             </div>
-            <div className="text-[11px] text-indigo-600 mt-0.5">Staf & siswa</div>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400 flex items-center justify-center">
             <UserCheck className="w-5 h-5" />
@@ -149,7 +147,6 @@ export function AdminDashboardView({
             <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
               {totalSiswa} Siswa
             </div>
-            <div className="text-[11px] text-emerald-600 mt-0.5">Anggota rombel</div>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 flex items-center justify-center">
             <Users className="w-5 h-5" />
@@ -164,7 +161,6 @@ export function AdminDashboardView({
             <div className="text-2xl font-bold text-slate-900 dark:text-white mt-1">
               {formatRupiah(totalSaldoSekolah)}
             </div>
-            <div className="text-[11px] text-amber-600 mt-0.5">Total sekolah</div>
           </div>
           <div className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400 flex items-center justify-center">
             <Wallet className="w-5 h-5" />
